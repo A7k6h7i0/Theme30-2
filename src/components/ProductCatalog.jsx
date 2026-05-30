@@ -1,19 +1,27 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { Star, Plus, Heart, ShoppingCart, Leaf, Zap, Award } from 'lucide-react';
+import {
+  MilkBottleIcon, CurdBowlIcon, PaneerBlockIcon,
+  GheeJarIcon, ButterBlockIcon, LassiGlassIcon,
+  StarSVG, PlusSVG, HeartSVG, LeafSVG, CheckSVG,
+} from './Icons';
 
 const CATEGORIES = ['All', 'Milk', 'Dairy', 'Ghee & Butter', 'Seasonal'];
 
 const PRODUCTS = [
   {
     id: 1,
-    name: 'Full Cream Milk',
+    name: 'Full Cream A2 Milk',
     category: 'Milk',
-    emoji: '🥛',
-    gradient: 'from-sky-100 to-blue-50',
-    accent: 'bg-sky-500',
-    tagColor: 'bg-sky-100 text-sky-700',
+    ProductIcon: MilkBottleIcon,
+    img: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80',
+    imgAlt: 'Fresh A2 full cream milk in glass',
+    accentBg: 'bg-sky-50',
+    accentBorder: 'border-sky-100',
+    accentText: 'text-sky-700',
+    accentBtn: 'bg-sky-600 hover:bg-sky-700',
+    accentDot: 'bg-sky-500',
     price: '₹70',
     unit: '/litre',
     originalPrice: '₹85',
@@ -21,8 +29,7 @@ const PRODUCTS = [
     rating: 4.9,
     reviews: 2341,
     badge: 'Best Seller',
-    badgeColor: 'bg-amber-400',
-    description: 'Rich, creamy A2 milk from our grass-fed Gir cows. Full of natural goodness.',
+    badgeCls: 'bg-amber-500 text-white',
     features: ['Farm-fresh daily', 'No preservatives', 'Rich in calcium'],
     floatDelay: 0,
   },
@@ -30,39 +37,45 @@ const PRODUCTS = [
     id: 2,
     name: 'Greek-Style Curd',
     category: 'Dairy',
-    emoji: '🥣',
-    gradient: 'from-violet-100 to-purple-50',
-    accent: 'bg-violet-500',
-    tagColor: 'bg-violet-100 text-violet-700',
+    ProductIcon: CurdBowlIcon,
+    img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80',
+    imgAlt: 'Thick fresh curd in bowl',
+    accentBg: 'bg-violet-50',
+    accentBorder: 'border-violet-100',
+    accentText: 'text-violet-700',
+    accentBtn: 'bg-violet-600 hover:bg-violet-700',
+    accentDot: 'bg-violet-500',
     price: '₹55',
     unit: '/500g',
     originalPrice: '₹65',
     tags: ['Probiotic', 'Set Fresh'],
     rating: 4.8,
     reviews: 1892,
-    badge: 'Fan Favorite',
-    badgeColor: 'bg-violet-400',
-    description: 'Thick, creamy curd set fresh every morning. Perfect for your gut health.',
+    badge: 'Fan Fav',
+    badgeCls: 'bg-violet-500 text-white',
     features: ['Probiotic rich', 'Set overnight', 'Thick texture'],
     floatDelay: 0.5,
   },
   {
     id: 3,
-    name: 'Soft Paneer',
+    name: 'Soft Fresh Paneer',
     category: 'Dairy',
-    emoji: '🧀',
-    gradient: 'from-amber-100 to-yellow-50',
-    accent: 'bg-amber-500',
-    tagColor: 'bg-amber-100 text-amber-700',
+    ProductIcon: PaneerBlockIcon,
+    img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80',
+    imgAlt: 'Fresh handmade paneer block',
+    accentBg: 'bg-amber-50',
+    accentBorder: 'border-amber-100',
+    accentText: 'text-amber-700',
+    accentBtn: 'bg-amber-600 hover:bg-amber-700',
+    accentDot: 'bg-amber-500',
     price: '₹180',
     unit: '/500g',
     originalPrice: '₹220',
-    tags: ['Handmade', 'Soft & Fresh'],
+    tags: ['Handmade', 'Melt-in-Mouth'],
     rating: 4.9,
     reviews: 3102,
     badge: 'Premium',
-    badgeColor: 'bg-amber-500',
-    description: 'Handcrafted paneer, soft and melt-in-mouth. Made fresh every morning.',
+    badgeCls: 'bg-amber-600 text-white',
     features: ['Fresh daily', 'No additives', 'High protein'],
     floatDelay: 1.0,
   },
@@ -70,19 +83,22 @@ const PRODUCTS = [
     id: 4,
     name: 'Pure Desi Ghee',
     category: 'Ghee & Butter',
-    emoji: '✨',
-    gradient: 'from-orange-100 to-amber-50',
-    accent: 'bg-orange-500',
-    tagColor: 'bg-orange-100 text-orange-700',
+    ProductIcon: GheeJarIcon,
+    img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80',
+    imgAlt: 'Golden pure desi ghee jar',
+    accentBg: 'bg-orange-50',
+    accentBorder: 'border-orange-100',
+    accentText: 'text-orange-700',
+    accentBtn: 'bg-orange-600 hover:bg-orange-700',
+    accentDot: 'bg-orange-500',
     price: '₹580',
     unit: '/500ml',
     originalPrice: '₹680',
     tags: ['A2 Bilona', 'Hand-churned'],
     rating: 5.0,
     reviews: 4520,
-    badge: '🏆 Gold',
-    badgeColor: 'bg-gradient-to-r from-yellow-400 to-amber-500',
-    description: 'Traditional bilona ghee, hand-churned from pure A2 cow milk using ancient methods.',
+    badge: 'Gold Pick',
+    badgeCls: 'bg-gradient-to-r from-amber-400 to-orange-500 text-white',
     features: ['Bilona process', 'A2 cow milk', 'Medicinal grade'],
     floatDelay: 1.5,
   },
@@ -90,10 +106,14 @@ const PRODUCTS = [
     id: 5,
     name: 'White Butter',
     category: 'Ghee & Butter',
-    emoji: '🧈',
-    gradient: 'from-yellow-100 to-lime-50',
-    accent: 'bg-yellow-500',
-    tagColor: 'bg-yellow-100 text-yellow-700',
+    ProductIcon: ButterBlockIcon,
+    img: 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=600&q=80',
+    imgAlt: 'Fresh white butter block',
+    accentBg: 'bg-yellow-50',
+    accentBorder: 'border-yellow-100',
+    accentText: 'text-yellow-700',
+    accentBtn: 'bg-yellow-600 hover:bg-yellow-700',
+    accentDot: 'bg-yellow-500',
     price: '₹120',
     unit: '/200g',
     originalPrice: '₹140',
@@ -101,19 +121,22 @@ const PRODUCTS = [
     rating: 4.7,
     reviews: 1456,
     badge: 'New',
-    badgeColor: 'bg-forest-500',
-    description: 'Pure white butter churned from fresh cream. Unsalted, natural goodness.',
+    badgeCls: 'bg-forest-600 text-white',
     features: ['Freshly churned', 'Zero additives', 'Rich flavour'],
     floatDelay: 2.0,
   },
   {
     id: 6,
-    name: 'Flavored Lassi',
+    name: 'Rose Lassi',
     category: 'Seasonal',
-    emoji: '🍹',
-    gradient: 'from-rose-100 to-pink-50',
-    accent: 'bg-rose-500',
-    tagColor: 'bg-rose-100 text-rose-700',
+    ProductIcon: LassiGlassIcon,
+    img: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=600&q=80',
+    imgAlt: 'Chilled rose lassi in tall glass',
+    accentBg: 'bg-rose-50',
+    accentBorder: 'border-rose-100',
+    accentText: 'text-rose-700',
+    accentBtn: 'bg-rose-500 hover:bg-rose-600',
+    accentDot: 'bg-rose-500',
     price: '₹45',
     unit: '/300ml',
     originalPrice: '₹55',
@@ -121,9 +144,8 @@ const PRODUCTS = [
     rating: 4.8,
     reviews: 987,
     badge: 'Seasonal',
-    badgeColor: 'bg-rose-400',
-    description: 'Chilled, refreshing lassi made from thick curd. Available in mango, rose & plain.',
-    features: ['Real fruit pulp', 'Chilled fresh', 'No added sugar'],
+    badgeCls: 'bg-rose-500 text-white',
+    features: ['Real rose water', 'Chilled fresh', 'No added sugar'],
     floatDelay: 2.5,
   },
 ];
@@ -131,151 +153,126 @@ const PRODUCTS = [
 function ProductCard({ product, index }) {
   const [liked, setLiked] = useState(false);
   const [added, setAdded] = useState(false);
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.08 });
 
   const handleAdd = () => {
     setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+    setTimeout(() => setAdded(false), 2200);
   };
 
   return (
-    <motion.div
+    <motion.article
       ref={ref}
-      initial={{ opacity: 0, y: 60 }}
+      initial={{ opacity: 0, y: 56 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, delay: index * 0.1, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="group relative"
+      transition={{ duration: 0.75, delay: index * 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
+      className={`product-card group relative bg-white rounded-3xl overflow-hidden border ${product.accentBorder} shadow-lg shadow-forest-900/5 hover:shadow-2xl hover:shadow-forest-900/10 transition-shadow duration-500`}
     >
-      <motion.div
-        className={`relative bg-gradient-to-br ${product.gradient} rounded-3xl p-6 overflow-hidden cursor-pointer border border-white/80 shadow-xl shadow-forest-900/5`}
-        whileHover={{ y: -8, scale: 1.02 }}
-        transition={{ duration: 0.3, ease: 'easeOut' }}
-        animate={{ y: [0, -6, 0] }}
-        style={{
-          animationDuration: `${4 + product.floatDelay}s`,
-          animationDelay: `${product.floatDelay}s`,
-          animationTimingFunction: 'ease-in-out',
-          animationIterationCount: 'infinite',
-        }}
+      {/* Badge */}
+      <div className={`absolute top-4 left-4 z-20 text-xs font-bold px-3 py-1.5 rounded-full shadow-md ${product.badgeCls}`}>
+        {product.badge}
+      </div>
+
+      {/* Like */}
+      <motion.button
+        className="absolute top-4 right-4 z-20 w-9 h-9 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md border border-white"
+        whileTap={{ scale: 0.82 }}
+        onClick={() => setLiked(l => !l)}
       >
-        {/* Background pattern */}
-        <div className="absolute inset-0 opacity-5 pointer-events-none">
-          <svg className="w-full h-full" viewBox="0 0 100 100">
-            <circle cx="80" cy="20" r="40" fill="currentColor" />
-            <circle cx="20" cy="80" r="30" fill="currentColor" />
-          </svg>
-        </div>
+        <HeartSVG className="w-4 h-4" color={liked ? '#ef4444' : '#9ca3af'} filled={liked} />
+      </motion.button>
 
-        {/* Badge */}
-        <div className={`absolute top-4 left-4 ${product.badgeColor} text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg`}>
-          {product.badge}
-        </div>
+      {/* Product image */}
+      <div className="relative overflow-hidden aspect-[4/3] bg-gray-50">
+        <img
+          src={product.img}
+          alt={product.imgAlt}
+          className="product-img w-full h-full object-cover"
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
 
-        {/* Like button */}
-        <motion.button
-          className="absolute top-4 right-4 w-9 h-9 glass-card rounded-full flex items-center justify-center shadow-lg"
-          whileTap={{ scale: 0.85 }}
-          onClick={() => setLiked(!liked)}
-        >
-          <Heart
-            className={`w-4 h-4 transition-colors duration-200 ${liked ? 'fill-rose-500 text-rose-500' : 'text-forest-500'}`}
-          />
-        </motion.button>
-
-        {/* Product emoji / illustration */}
+        {/* SVG icon overlay — bottom right of image */}
         <motion.div
-          className="w-28 h-28 mx-auto mb-4 flex items-center justify-center text-6xl"
-          animate={{ rotate: [0, 3, -3, 0], y: [0, -4, 0] }}
-          transition={{ duration: 5 + index * 0.5, repeat: Infinity, ease: 'easeInOut' }}
+          className={`absolute bottom-3 right-3 w-14 h-14 ${product.accentBg} border border-white rounded-2xl flex items-center justify-center shadow-lg`}
+          animate={{ y: [0, -5, 0] }}
+          transition={{ duration: 4 + index * 0.4, repeat: Infinity, ease: 'easeInOut' }}
         >
-          {product.emoji}
+          <product.ProductIcon className="w-10 h-10" />
         </motion.div>
+      </div>
 
+      {/* Content */}
+      <div className="p-5">
         {/* Tags */}
-        <div className="flex gap-2 flex-wrap mb-3">
+        <div className="flex gap-1.5 mb-3">
           {product.tags.map(tag => (
-            <span key={tag} className={`text-xs font-semibold px-2 py-0.5 rounded-full ${product.tagColor}`}>
+            <span key={tag} className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${product.accentBg} ${product.accentBorder} ${product.accentText}`}>
               {tag}
             </span>
           ))}
         </div>
 
         {/* Name */}
-        <h3 className="font-display font-bold text-xl text-forest-900 mb-1">{product.name}</h3>
-        <p className="text-sm text-forest-700/70 mb-4 leading-relaxed line-clamp-2">{product.description}</p>
+        <h3 className="font-display font-bold text-xl text-forest-900 mb-3 leading-tight group-hover:text-forest-700 transition-colors">
+          {product.name}
+        </h3>
 
         {/* Features */}
-        <div className="space-y-1.5 mb-5">
-          {product.features.map((feat, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <div className={`w-1.5 h-1.5 rounded-full ${product.accent}`} />
-              <span className="text-xs text-forest-700/80 font-medium">{feat}</span>
-            </div>
+        <ul className="space-y-1.5 mb-4">
+          {product.features.map((f, i) => (
+            <li key={i} className="flex items-center gap-2">
+              <div className={`w-4 h-4 rounded-full ${product.accentDot} flex items-center justify-center flex-shrink-0`}>
+                <CheckSVG className="w-2.5 h-2.5" color="white" />
+              </div>
+              <span className="text-xs text-forest-700/70 font-medium">{f}</span>
+            </li>
           ))}
-        </div>
+        </ul>
 
         {/* Rating */}
         <div className="flex items-center gap-2 mb-5">
-          <div className="flex">
+          <div className="flex gap-0.5">
             {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                className={`w-3.5 h-3.5 ${i < Math.floor(product.rating) ? 'text-amber-400 fill-amber-400' : 'text-gray-300 fill-gray-300'}`}
-              />
+              <StarSVG key={i} className="w-3.5 h-3.5" filled={i < Math.floor(product.rating)} />
             ))}
           </div>
           <span className="text-sm font-bold text-forest-900">{product.rating}</span>
-          <span className="text-xs text-forest-600/70">({product.reviews.toLocaleString()})</span>
+          <span className="text-xs text-forest-500/70">({product.reviews.toLocaleString()})</span>
         </div>
 
-        {/* Price & CTA */}
-        <div className="flex items-center justify-between">
+        {/* Price + CTA */}
+        <div className="flex items-end justify-between">
           <div>
             <div className="flex items-baseline gap-1.5">
               <span className="font-display text-2xl font-black text-forest-900">{product.price}</span>
-              <span className="text-sm text-forest-600/60">{product.unit}</span>
+              <span className="text-sm text-forest-500/60">{product.unit}</span>
             </div>
-            <span className="text-xs text-forest-600/50 line-through">{product.originalPrice}</span>
+            <span className="text-xs text-forest-400 line-through">{product.originalPrice}</span>
           </div>
 
           <motion.button
-            className={`relative overflow-hidden flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold shadow-lg ${product.accent}`}
+            className={`relative overflow-hidden flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-sm font-bold shadow-md transition-colors ${product.accentBtn}`}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={handleAdd}
           >
             <AnimatePresence mode="wait">
               {added ? (
-                <motion.span
-                  key="added"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  className="flex items-center gap-1"
-                >
-                  ✓ Added
+                <motion.span key="added" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="flex items-center gap-1">
+                  <CheckSVG className="w-3.5 h-3.5" /> Added
                 </motion.span>
               ) : (
-                <motion.span
-                  key="add"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  className="flex items-center gap-1"
-                >
-                  <Plus className="w-4 h-4" /> Add
+                <motion.span key="add" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="flex items-center gap-1">
+                  <PlusSVG className="w-3.5 h-3.5" /> Add
                 </motion.span>
               )}
             </AnimatePresence>
           </motion.button>
         </div>
-
-        {/* Hover shine effect */}
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-3xl"
-        />
-      </motion.div>
-    </motion.div>
+      </div>
+    </motion.article>
   );
 }
 
@@ -288,17 +285,16 @@ export default function ProductCatalog() {
     : PRODUCTS.filter(p => p.category === activeCategory);
 
   return (
-    <section id="products" className="py-24 md:py-32 relative overflow-hidden bg-white">
-      {/* Background decoration */}
-      <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-forest-50/50 to-transparent pointer-events-none" />
-      <div className="absolute inset-0 pointer-events-none opacity-[0.03]">
-        <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
+    <section id="products" className="section-pad relative overflow-hidden bg-ivory-50">
+      {/* Subtle background pattern */}
+      <div className="absolute inset-0 opacity-[0.025] pointer-events-none">
+        <svg className="w-full h-full" viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice">
           <defs>
-            <pattern id="dots" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
-              <circle cx="1" cy="1" r="1" fill="#166534" />
+            <pattern id="hexPat" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.5" fill="#14311f"/>
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#dots)" />
+          <rect width="100%" height="100%" fill="url(#hexPat)"/>
         </svg>
       </div>
 
@@ -308,45 +304,43 @@ export default function ProductCatalog() {
           ref={ref}
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="text-center mb-16"
+          transition={{ duration: 0.75 }}
+          className="max-w-2xl mb-14"
         >
-          <div className="inline-flex items-center gap-2 bg-forest-50 border border-forest-200 rounded-full px-4 py-2 mb-6">
-            <Leaf className="w-4 h-4 text-forest-600" />
-            <span className="text-sm font-semibold text-forest-700">100% Natural Products</span>
+          <div className="inline-flex items-center gap-2 bg-forest-50 border border-forest-200 rounded-full px-4 py-2 mb-5">
+            <LeafSVG className="w-4 h-4" color="#26663c" />
+            <span className="text-sm font-semibold text-forest-700">Farm-to-Door Products</span>
           </div>
-          <h2 className="font-display text-4xl md:text-5xl font-black text-forest-900 mb-4">
-            Our Daily <span className="text-gradient-green">Fresh Picks</span>
+          <h2 className="font-display text-4xl md:text-5xl font-black text-forest-900 mb-4 leading-tight">
+            Daily Fresh <span className="text-gradient-green">Picks</span>
           </h2>
-          <p className="text-lg text-forest-700/70 max-w-2xl mx-auto">
-            Every product is sourced directly from our farm, tested for quality, and delivered within hours of production.
+          <p className="text-lg text-forest-700/60 leading-relaxed">
+            Sourced at 4 AM, packed at 5 AM, delivered by 7 AM. Every batch tested. No exceptions.
           </p>
         </motion.div>
 
-        {/* Category Filter */}
+        {/* Category filter */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="flex items-center gap-3 mb-12 overflow-x-auto scrollbar-hide pb-2 justify-center flex-wrap"
+          initial={{ opacity: 0 }}
+          animate={inView ? { opacity: 1 } : {}}
+          transition={{ delay: 0.2 }}
+          className="flex items-center gap-2 mb-12 flex-wrap"
         >
-          {CATEGORIES.map((cat) => (
+          {CATEGORIES.map(cat => (
             <motion.button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`relative px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${
-                activeCategory === cat
-                  ? 'text-white shadow-lg shadow-forest-600/30'
-                  : 'text-forest-700 bg-forest-50 border border-forest-100 hover:bg-forest-100'
+              className={`relative px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                activeCategory === cat ? 'text-white' : 'text-forest-700 bg-white border border-forest-100 hover:border-forest-300'
               }`}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
             >
               {activeCategory === cat && (
                 <motion.div
-                  layoutId="activeCat"
-                  className="absolute inset-0 bg-gradient-to-r from-forest-700 to-forest-500 rounded-xl"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                  layoutId="catPill"
+                  className="absolute inset-0 bg-forest-800 rounded-xl"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
               <span className="relative z-10">{cat}</span>
@@ -354,15 +348,15 @@ export default function ProductCatalog() {
           ))}
         </motion.div>
 
-        {/* Products Grid */}
+        {/* Grid */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeCategory}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4 }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"
           >
             {filtered.map((product, i) => (
               <ProductCard key={product.id} product={product} index={i} />
@@ -372,33 +366,33 @@ export default function ProductCatalog() {
 
         {/* Bottom CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mt-16 text-center"
+          transition={{ duration: 0.65 }}
+          className="mt-16 flex flex-col sm:flex-row items-center justify-between gap-6 bg-forest-900 rounded-3xl px-8 py-7"
         >
-          <div className="inline-flex items-center gap-6 glass-card border border-forest-100 rounded-3xl px-8 py-6 shadow-xl">
+          <div className="flex items-center gap-5">
             <div className="flex -space-x-3">
-              {['🌿', '🥛', '✨', '🧀'].map((e, i) => (
-                <div key={i} className="w-10 h-10 bg-gradient-to-br from-forest-100 to-forest-200 rounded-full border-2 border-white flex items-center justify-center text-lg shadow-md">
-                  {e}
+              {[MilkBottleIcon, GheeJarIcon, CurdBowlIcon, PaneerBlockIcon].map((Icon, i) => (
+                <div key={i} className="w-10 h-10 bg-forest-700 rounded-full border-2 border-forest-900 flex items-center justify-center shadow-md">
+                  <Icon className="w-7 h-7" />
                 </div>
               ))}
             </div>
-            <div className="text-left">
-              <div className="font-display font-bold text-forest-900 text-lg">Custom Product Bundle</div>
-              <div className="text-sm text-forest-600">Mix & match your daily delivery</div>
+            <div>
+              <div className="font-display font-bold text-white text-lg">Build a Custom Bundle</div>
+              <div className="text-sm text-white/50">Mix & match your daily delivery</div>
             </div>
-            <motion.a
-              href="#subscribe"
-              className="bg-gradient-to-r from-forest-700 to-forest-500 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-lg"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              Build Bundle →
-            </motion.a>
           </div>
+          <motion.a
+            href="#subscribe"
+            className="bg-forest-400 hover:bg-forest-300 text-forest-950 px-7 py-3.5 rounded-2xl font-bold text-sm shadow-xl transition-colors flex-shrink-0"
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.97 }}
+          >
+            Create My Bundle →
+          </motion.a>
         </motion.div>
       </div>
     </section>

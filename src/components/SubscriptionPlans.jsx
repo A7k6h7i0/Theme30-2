@@ -1,170 +1,187 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { Check, Zap, Crown, Leaf, Minus, Plus, Calculator } from 'lucide-react';
+import {
+  CheckSVG, CrownSVG, LeafSVG, ZapSVG, CalculatorSVG,
+  MilkBottleIcon, CurdBowlIcon, PaneerBlockIcon, GheeJarIcon, ButterBlockIcon,
+  MinusSVG, PlusSVG,
+} from './Icons';
 
 const PLANS = [
   {
     id: 'basic',
     name: 'Starter',
     subtitle: 'Perfect for individuals',
-    icon: Leaf,
-    gradient: 'from-forest-50 to-white',
-    accentGradient: 'from-forest-600 to-forest-500',
+    Icon: LeafSVG,
+    iconColor: '#2e7d47',
+    bg: 'bg-white',
+    textColor: 'text-forest-900',
+    subtitleColor: 'text-forest-500',
+    borderCls: 'border-forest-100',
+    accentGrad: 'from-forest-600 to-forest-500',
+    featureTextCls: 'text-forest-700',
     price: { monthly: 799, quarterly: 699, yearly: 599 },
-    color: 'forest',
-    borderColor: 'border-forest-200',
     items: [
-      { name: 'Full Cream Milk', qty: '1L', daily: true },
-      { name: 'Fresh Curd', qty: '250g', daily: false, note: 'Alternate days' },
+      { name: 'Full Cream Milk', qty: '1L', note: 'Daily' },
+      { name: 'Fresh Curd', qty: '250g', note: 'Alt. days' },
     ],
     features: ['Daily morning delivery', 'SMS order updates', 'Pause anytime', 'Online payment'],
     popular: false,
+    ctaLabel: 'Get Started',
+    ctaCls: 'bg-forest-700 hover:bg-forest-600 text-white',
   },
   {
     id: 'family',
     name: 'Family',
     subtitle: 'Best for families of 4',
-    icon: Crown,
-    gradient: 'from-forest-900 to-forest-700',
-    accentGradient: 'from-amber-400 to-orange-400',
+    Icon: CrownSVG,
+    iconColor: '#c9a84c',
+    bg: 'bg-forest-900',
+    textColor: 'text-white',
+    subtitleColor: 'text-forest-400',
+    borderCls: 'border-forest-700',
+    accentGrad: 'from-amber-400 to-orange-400',
+    featureTextCls: 'text-white/75',
     price: { monthly: 1899, quarterly: 1699, yearly: 1499 },
-    color: 'white',
-    borderColor: 'border-forest-600',
     items: [
-      { name: 'Full Cream Milk', qty: '2L', daily: true },
-      { name: 'Fresh Curd', qty: '500g', daily: true },
-      { name: 'Soft Paneer', qty: '250g', daily: false, note: '3x / week' },
-      { name: 'White Butter', qty: '100g', daily: false, note: 'Weekly' },
+      { name: 'Full Cream Milk', qty: '2L', note: 'Daily' },
+      { name: 'Fresh Curd', qty: '500g', note: 'Daily' },
+      { name: 'Soft Paneer', qty: '250g', note: '3×/week' },
+      { name: 'White Butter', qty: '100g', note: 'Weekly' },
     ],
-    features: ['Priority delivery', 'Dedicated account manager', 'Free trial 3 days', 'Custom delivery time', 'Monthly health report', 'WhatsApp support'],
+    features: ['Priority delivery', 'Dedicated account manager', '3-day free trial', 'Custom delivery time', 'Monthly health report', 'WhatsApp support'],
     popular: true,
+    ctaLabel: 'Start Family Plan',
+    ctaCls: 'bg-gradient-to-r from-amber-400 to-orange-400 text-white shadow-amber-400/30',
   },
   {
     id: 'premium',
     name: 'Premium',
     subtitle: 'Complete dairy experience',
-    icon: Zap,
-    gradient: 'from-earth-50 to-amber-50',
-    accentGradient: 'from-earth-500 to-earth-400',
+    Icon: ZapSVG,
+    iconColor: '#f59e0b',
+    bg: 'bg-white',
+    textColor: 'text-forest-900',
+    subtitleColor: 'text-forest-500',
+    borderCls: 'border-amber-100',
+    accentGrad: 'from-amber-500 to-amber-400',
+    featureTextCls: 'text-forest-700',
     price: { monthly: 3299, quarterly: 2999, yearly: 2699 },
-    color: 'earth',
-    borderColor: 'border-earth-200',
     items: [
-      { name: 'A2 Milk', qty: '3L', daily: true },
-      { name: 'Thick Curd', qty: '1kg', daily: true },
-      { name: 'Fresh Paneer', qty: '500g', daily: false, note: '5x / week' },
-      { name: 'Desi Ghee', qty: '250ml', daily: false, note: 'Weekly' },
-      { name: 'White Butter', qty: '200g', daily: false, note: 'Weekly' },
+      { name: 'A2 Milk', qty: '3L', note: 'Daily' },
+      { name: 'Thick Curd', qty: '1kg', note: 'Daily' },
+      { name: 'Fresh Paneer', qty: '500g', note: '5×/week' },
+      { name: 'Desi Ghee', qty: '250ml', note: 'Weekly' },
+      { name: 'White Butter', qty: '200g', note: 'Weekly' },
     ],
     features: ['6 AM delivery guaranteed', 'Bilona A2 ghee', 'Seasonal specials', 'Free replacements', 'Annual farm visit', 'Nutritionist consultation'],
     popular: false,
+    ctaLabel: 'Go Premium',
+    ctaCls: 'bg-forest-700 hover:bg-forest-600 text-white',
   },
 ];
 
 const BILLING = ['monthly', 'quarterly', 'yearly'];
 const BILLING_LABELS = { monthly: 'Monthly', quarterly: 'Quarterly (5% off)', yearly: 'Yearly (10% off)' };
 
-// ─── Subscription Calculator ────────────────────────────────────────────────
-const CALC_PRODUCTS = [
-  { id: 'milk', name: 'Full Cream Milk', unit: 'litres/day', price: 70, emoji: '🥛', step: 0.5, min: 0.5, max: 5 },
-  { id: 'curd', name: 'Fresh Curd', unit: 'grams/day', price: 0.11, emoji: '🥣', step: 250, min: 0, max: 2000 },
-  { id: 'paneer', name: 'Soft Paneer', unit: 'grams/week', price: 0.36, emoji: '🧀', step: 250, min: 0, max: 1500 },
-  { id: 'ghee', name: 'Desi Ghee', unit: 'ml/week', price: 1.16, emoji: '✨', step: 250, min: 0, max: 1000 },
-  { id: 'butter', name: 'White Butter', unit: 'grams/week', price: 0.60, emoji: '🧈', step: 100, min: 0, max: 500 },
+const CALC_ITEMS = [
+  { id: 'milk',   name: 'Full Cream Milk',  unit: 'litres/day',  price: 70,   step: 0.5, min: 0.5, max: 5,    Icon: MilkBottleIcon },
+  { id: 'curd',   name: 'Fresh Curd',       unit: 'grams/day',   price: 0.11, step: 250, min: 0,   max: 2000, Icon: CurdBowlIcon },
+  { id: 'paneer', name: 'Soft Paneer',      unit: 'grams/week',  price: 0.36, step: 250, min: 0,   max: 1500, Icon: PaneerBlockIcon },
+  { id: 'ghee',   name: 'Desi Ghee',        unit: 'ml/week',     price: 1.16, step: 250, min: 0,   max: 1000, Icon: GheeJarIcon },
+  { id: 'butter', name: 'White Butter',     unit: 'grams/week',  price: 0.60, step: 100, min: 0,   max: 500,  Icon: ButterBlockIcon },
 ];
 
-function SubscriptionCalculator() {
-  const [quantities, setQuantities] = useState({ milk: 1, curd: 500, paneer: 250, ghee: 250, butter: 100 });
+function Calculator() {
+  const [qty, setQty] = useState({ milk: 1, curd: 500, paneer: 250, ghee: 250, butter: 100 });
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
 
   const update = (id, delta) => {
-    const prod = CALC_PRODUCTS.find(p => p.id === id);
-    setQuantities(q => ({
-      ...q,
-      [id]: Math.max(prod.min, Math.min(prod.max, q[id] + delta * prod.step)),
-    }));
+    const item = CALC_ITEMS.find(p => p.id === id);
+    setQty(q => ({ ...q, [id]: Math.max(item.min, Math.min(item.max, q[id] + delta * item.step)) }));
   };
 
-  const monthly = CALC_PRODUCTS.reduce((sum, p) => {
-    const q = quantities[p.id];
-    if (p.unit.includes('day')) return sum + q * p.price * 30;
-    if (p.unit.includes('week')) return sum + q * p.price * 4.3;
-    return sum;
+  const monthly = CALC_ITEMS.reduce((sum, p) => {
+    const q = qty[p.id];
+    return p.unit.includes('day') ? sum + q * p.price * 30
+         : p.unit.includes('week') ? sum + q * p.price * 4.3
+         : sum;
   }, 0);
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 36 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.8, delay: 0.3 }}
       className="mt-20 max-w-3xl mx-auto"
     >
-      <div className="glass-card border border-forest-100 rounded-3xl p-8 shadow-2xl">
+      <div className="bg-white border border-forest-100 rounded-3xl p-8 shadow-xl shadow-forest-900/5">
         <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 bg-gradient-to-br from-forest-500 to-forest-700 rounded-2xl flex items-center justify-center shadow-lg">
-            <Calculator className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 bg-forest-800 rounded-2xl flex items-center justify-center shadow-lg">
+            <CalculatorSVG className="w-6 h-6" color="white" />
           </div>
           <div>
-            <h3 className="font-display text-2xl font-bold text-forest-900">Build Your Plan</h3>
-            <p className="text-sm text-forest-600">Customize your daily order & see your monthly cost</p>
+            <h3 className="font-display text-2xl font-bold text-forest-900">Build Your Own Plan</h3>
+            <p className="text-sm text-forest-500">Customize quantities and see your monthly cost</p>
           </div>
         </div>
 
-        <div className="space-y-5">
-          {CALC_PRODUCTS.map((product) => (
-            <div key={product.id} className="flex items-center gap-4">
-              <div className="text-2xl w-8">{product.emoji}</div>
+        <div className="space-y-4">
+          {CALC_ITEMS.map(item => (
+            <div key={item.id} className="flex items-center gap-4 py-2 border-b border-forest-50 last:border-none">
+              <div className="w-10 h-10 bg-forest-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                <item.Icon className="w-8 h-8" />
+              </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-forest-900">{product.name}</div>
-                <div className="text-xs text-forest-600/70">{product.unit}</div>
+                <div className="text-sm font-semibold text-forest-900">{item.name}</div>
+                <div className="text-xs text-forest-500">{item.unit}</div>
               </div>
               <div className="flex items-center gap-3">
                 <motion.button
-                  className="w-8 h-8 bg-forest-50 border border-forest-200 rounded-lg flex items-center justify-center text-forest-700 hover:bg-forest-100 transition-colors"
+                  className="w-8 h-8 bg-forest-50 border border-forest-100 rounded-lg flex items-center justify-center text-forest-700 hover:bg-forest-100 transition-colors"
                   whileTap={{ scale: 0.9 }}
-                  onClick={() => update(product.id, -1)}
+                  onClick={() => update(item.id, -1)}
                 >
-                  <Minus className="w-3.5 h-3.5" />
+                  <MinusSVG className="w-3.5 h-3.5" color="#26663c" />
                 </motion.button>
-                <motion.div
-                  key={quantities[product.id]}
-                  initial={{ scale: 1.3, color: '#16a34a' }}
+                <motion.span
+                  key={qty[item.id]}
+                  initial={{ scale: 1.25, color: '#16a34a' }}
                   animate={{ scale: 1, color: '#166534' }}
-                  className="w-16 text-center font-bold text-forest-900 text-sm"
+                  className="w-14 text-center font-bold text-sm text-forest-900"
                 >
-                  {quantities[product.id]}
-                </motion.div>
+                  {qty[item.id]}
+                </motion.span>
                 <motion.button
-                  className="w-8 h-8 bg-forest-600 border border-forest-600 rounded-lg flex items-center justify-center text-white hover:bg-forest-700 transition-colors"
+                  className="w-8 h-8 bg-forest-700 rounded-lg flex items-center justify-center text-white hover:bg-forest-600 transition-colors"
                   whileTap={{ scale: 0.9 }}
-                  onClick={() => update(product.id, 1)}
+                  onClick={() => update(item.id, 1)}
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <PlusSVG className="w-3.5 h-3.5" color="white" />
                 </motion.button>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="mt-8 pt-6 border-t border-forest-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="mt-8 pt-6 border-t border-forest-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
           <div>
-            <div className="text-sm text-forest-600 font-medium">Estimated monthly cost</div>
+            <div className="text-sm text-forest-500 font-medium">Estimated monthly</div>
             <motion.div
               key={Math.round(monthly)}
-              initial={{ scale: 1.1, color: '#16a34a' }}
-              animate={{ scale: 1, color: '#166534' }}
-              transition={{ type: 'spring', stiffness: 400 }}
+              initial={{ scale: 1.12, color: '#2e7d47' }}
+              animate={{ scale: 1, color: '#14311f' }}
+              transition={{ type: 'spring', stiffness: 360 }}
               className="font-display text-4xl font-black text-forest-900"
             >
               ₹{Math.round(monthly)}
             </motion.div>
-            <div className="text-xs text-forest-600/60 mt-1">~ ₹{Math.round(monthly / 30)}/day · Free delivery included</div>
+            <div className="text-xs text-forest-400 mt-1">~₹{Math.round(monthly / 30)}/day · Free delivery included</div>
           </div>
           <motion.a
             href="#"
-            className="bg-gradient-to-r from-forest-700 to-forest-500 text-white px-7 py-4 rounded-2xl font-bold shadow-xl shadow-forest-600/30 text-sm"
+            className="bg-forest-800 hover:bg-forest-700 text-white px-8 py-4 rounded-2xl font-bold text-sm shadow-xl transition-colors"
             whileHover={{ scale: 1.04, y: -2 }}
             whileTap={{ scale: 0.97 }}
           >
@@ -176,76 +193,63 @@ function SubscriptionCalculator() {
   );
 }
 
-// ─── Plan Card ───────────────────────────────────────────────────────────────
 function PlanCard({ plan, billing, index }) {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.08 });
   const price = plan.price[billing];
   const isPopular = plan.popular;
-  const isLight = plan.gradient.includes('white') || plan.gradient.includes('50');
+  const isDark = plan.bg === 'bg-forest-900';
 
   return (
     <motion.div
       ref={ref}
       initial={{ opacity: 0, y: 50 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, delay: index * 0.15 }}
-      className={`relative rounded-3xl overflow-hidden ${isPopular ? 'scale-105 z-10' : ''}`}
+      transition={{ duration: 0.7, delay: index * 0.12 }}
+      className={`relative rounded-3xl overflow-hidden border-2 ${plan.borderCls} ${isPopular ? 'scale-[1.03] z-10 shadow-2xl shadow-forest-900/20' : 'shadow-lg shadow-forest-900/5'}`}
     >
       {isPopular && (
-        <div className="absolute -top-0.5 left-1/2 -translate-x-1/2 z-20">
-          <div className="bg-gradient-to-r from-amber-400 to-orange-400 text-white text-xs font-bold px-6 py-1.5 rounded-b-xl shadow-lg tracking-wide">
-            ★ MOST POPULAR
-          </div>
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-400 to-orange-400 text-white text-[11px] font-bold px-6 py-1.5 rounded-b-xl shadow-lg tracking-widest uppercase">
+          Most Popular
         </div>
       )}
 
       <motion.div
-        className={`relative bg-gradient-to-br ${plan.gradient} p-8 h-full flex flex-col border-2 ${
-          isPopular ? 'border-amber-400/40' : plan.borderColor
-        } rounded-3xl shadow-2xl shadow-forest-900/10`}
-        whileHover={{ y: -4 }}
+        className={`${plan.bg} p-8 h-full flex flex-col`}
+        whileHover={{ y: -3 }}
         transition={{ duration: 0.25 }}
       >
         {/* Header */}
-        <div className="mb-6">
-          <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${plan.accentGradient} flex items-center justify-center mb-4 shadow-lg`}>
-            <plan.icon className="w-6 h-6 text-white" />
+        <div className="mb-6 pt-2">
+          <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${plan.accentGrad} flex items-center justify-center mb-4 shadow-md`}>
+            <plan.Icon className="w-5 h-5" color="white" />
           </div>
-          <div className={`text-xs font-bold uppercase tracking-widest mb-1 ${isPopular ? 'text-amber-400' : 'text-forest-500'}`}>
-            {plan.subtitle}
-          </div>
-          <h3 className={`font-display text-2xl font-black ${isPopular ? 'text-white' : 'text-forest-900'}`}>{plan.name}</h3>
+          <div className={`text-xs font-bold uppercase tracking-widest mb-1 ${plan.subtitleColor}`}>{plan.subtitle}</div>
+          <h3 className={`font-display text-2xl font-black ${plan.textColor}`}>{plan.name}</h3>
         </div>
 
         {/* Price */}
         <div className="mb-6">
           <div className="flex items-baseline gap-1">
-            <span className={`font-display text-5xl font-black ${isPopular ? 'text-white' : 'text-forest-900'}`}>
-              ₹{price}
-            </span>
-            <span className={`text-sm ${isPopular ? 'text-white/60' : 'text-forest-600/60'}`}>/mo</span>
+            <span className={`font-display text-5xl font-black ${plan.textColor}`}>₹{price}</span>
+            <span className={`text-sm ${isDark ? 'text-white/40' : 'text-forest-400'}`}>/mo</span>
           </div>
           {billing !== 'monthly' && (
-            <div className="text-xs text-forest-400 mt-1">
-              Billed {billing} · Save ₹{plan.price.monthly - price}/mo
+            <div className={`text-xs mt-1 ${isDark ? 'text-forest-400' : 'text-forest-500'}`}>
+              Save ₹{plan.price.monthly - price}/mo when billed {billing}
             </div>
           )}
         </div>
 
-        {/* Included items */}
-        <div className={`rounded-2xl p-4 mb-6 ${isPopular ? 'bg-white/10' : 'bg-white/60'}`}>
-          <div className={`text-xs font-bold uppercase tracking-wider mb-3 ${isPopular ? 'text-white/70' : 'text-forest-600/70'}`}>
-            Daily Includes
-          </div>
+        {/* Included */}
+        <div className={`rounded-2xl p-4 mb-6 ${isDark ? 'bg-white/8' : 'bg-forest-50'}`}>
+          <div className={`text-xs font-bold uppercase tracking-wider mb-3 ${isDark ? 'text-white/40' : 'text-forest-500/70'}`}>Daily Includes</div>
           <div className="space-y-2">
             {plan.items.map((item, i) => (
               <div key={i} className="flex items-center justify-between">
-                <span className={`text-sm font-medium ${isPopular ? 'text-white/90' : 'text-forest-800'}`}>{item.name}</span>
+                <span className={`text-sm font-medium ${isDark ? 'text-white/80' : 'text-forest-800'}`}>{item.name}</span>
                 <div className="text-right">
-                  <span className={`text-sm font-bold ${isPopular ? 'text-white' : 'text-forest-900'}`}>{item.qty}</span>
-                  {item.note && (
-                    <div className={`text-xs ${isPopular ? 'text-white/50' : 'text-forest-500/70'}`}>{item.note}</div>
-                  )}
+                  <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-forest-900'}`}>{item.qty}</span>
+                  <div className={`text-xs ${isDark ? 'text-white/35' : 'text-forest-400/70'}`}>{item.note}</div>
                 </div>
               </div>
             ))}
@@ -256,10 +260,10 @@ function PlanCard({ plan, billing, index }) {
         <ul className="space-y-2.5 mb-8 flex-1">
           {plan.features.map((feat, i) => (
             <li key={i} className="flex items-start gap-2.5">
-              <div className={`w-5 h-5 rounded-full bg-gradient-to-br ${plan.accentGradient} flex items-center justify-center flex-shrink-0 mt-0.5 shadow`}>
-                <Check className="w-3 h-3 text-white" strokeWidth={3} />
+              <div className={`w-5 h-5 rounded-full bg-gradient-to-br ${plan.accentGrad} flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm`}>
+                <CheckSVG className="w-3 h-3" color="white" />
               </div>
-              <span className={`text-sm ${isPopular ? 'text-white/80' : 'text-forest-700'}`}>{feat}</span>
+              <span className={`text-sm ${plan.featureTextCls}`}>{feat}</span>
             </li>
           ))}
         </ul>
@@ -267,15 +271,11 @@ function PlanCard({ plan, billing, index }) {
         {/* CTA */}
         <motion.a
           href="#"
-          className={`w-full py-4 rounded-2xl font-bold text-center text-sm shadow-lg block ${
-            isPopular
-              ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-white shadow-amber-400/40'
-              : `bg-gradient-to-r ${plan.accentGradient} text-white`
-          }`}
+          className={`w-full py-4 rounded-2xl font-bold text-center text-sm shadow-lg block transition-colors ${plan.ctaCls}`}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
         >
-          {isPopular ? '🌟 Start Family Plan' : 'Get Started →'}
+          {plan.ctaLabel} →
         </motion.a>
       </motion.div>
     </motion.div>
@@ -287,10 +287,9 @@ export default function SubscriptionPlans() {
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.05 });
 
   return (
-    <section id="subscribe" className="py-24 md:py-32 relative overflow-hidden section-gradient-1">
-      {/* Decorative elements */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-forest-300/20 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/2" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-forest-200/30 rounded-full blur-3xl pointer-events-none translate-y-1/2 -translate-x-1/2" />
+    <section id="subscribe" className="section-pad relative overflow-hidden bg-ivory-100">
+      <div className="absolute top-0 right-0 w-96 h-96 bg-forest-200/25 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/3" />
+      <div className="absolute bottom-0 left-0 w-80 h-80 bg-forest-100/40 rounded-full blur-3xl pointer-events-none translate-y-1/2 -translate-x-1/3" />
 
       <div className="max-w-7xl mx-auto px-6">
         {/* Header */}
@@ -302,26 +301,26 @@ export default function SubscriptionPlans() {
           className="text-center mb-12"
         >
           <div className="inline-flex items-center gap-2 bg-forest-100 border border-forest-200 rounded-full px-4 py-2 mb-6">
-            <Crown className="w-4 h-4 text-forest-600" />
+            <CrownSVG className="w-4 h-4" color="#26663c" />
             <span className="text-sm font-semibold text-forest-700">Daily Delivery Plans</span>
           </div>
           <h2 className="font-display text-4xl md:text-5xl font-black text-forest-900 mb-4">
             Choose Your <span className="text-gradient-green">Fresh Plan</span>
           </h2>
-          <p className="text-lg text-forest-700/70 max-w-2xl mx-auto">
+          <p className="text-lg text-forest-700/60 max-w-xl mx-auto">
             Subscribe once, get fresh dairy every morning. Pause, modify, or cancel anytime with zero hassle.
           </p>
         </motion.div>
 
-        {/* Billing Toggle */}
+        {/* Billing toggle */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={inView ? { opacity: 1 } : {}}
           transition={{ delay: 0.3 }}
           className="flex justify-center mb-14"
         >
-          <div className="glass-card border border-forest-100 rounded-2xl p-1.5 flex gap-1">
-            {BILLING.map((b) => (
+          <div className="bg-white border border-forest-100 rounded-2xl p-1.5 flex gap-1 shadow-sm">
+            {BILLING.map(b => (
               <motion.button
                 key={b}
                 onClick={() => setBilling(b)}
@@ -333,8 +332,8 @@ export default function SubscriptionPlans() {
                 {billing === b && (
                   <motion.div
                     layoutId="billingBg"
-                    className="absolute inset-0 bg-gradient-to-r from-forest-700 to-forest-500 rounded-xl shadow-lg"
-                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    className="absolute inset-0 bg-forest-800 rounded-xl"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
                 )}
                 <span className="relative z-10">{BILLING_LABELS[b]}</span>
@@ -343,8 +342,8 @@ export default function SubscriptionPlans() {
           </div>
         </motion.div>
 
-        {/* Plans grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-4 items-start">
+        {/* Plans */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start mb-16">
           {PLANS.map((plan, i) => (
             <PlanCard key={plan.id} plan={plan} billing={billing} index={i} />
           ))}
@@ -355,28 +354,28 @@ export default function SubscriptionPlans() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-16 flex flex-wrap justify-center gap-6"
+          className="flex flex-wrap justify-center gap-4"
         >
           {[
-            { emoji: '🔄', label: 'Cancel Anytime' },
-            { emoji: '🚚', label: 'Free Delivery' },
-            { emoji: '⭐', label: '4.9 Rated Service' },
-            { emoji: '🔒', label: 'Secure Payment' },
-            { emoji: '🌿', label: 'FSSAI Certified' },
-          ].map((badge, i) => (
+            { Icon: () => <span className="text-base">↩</span>, label: 'Cancel Anytime' },
+            { Icon: () => <span className="text-base">🚚</span>, label: 'Free Delivery' },
+            { Icon: () => <span className="text-base">★</span>,  label: '4.9 Rated' },
+            { Icon: () => <span className="text-base">🔒</span>, label: 'Secure Payment' },
+            { Icon: LeafSVG, label: 'FSSAI Certified' },
+          ].map(({ Icon, label }, i) => (
             <motion.div
               key={i}
-              className="flex items-center gap-2.5 glass-card border border-forest-100 rounded-xl px-4 py-2.5 shadow"
+              className="flex items-center gap-2 bg-white border border-forest-100 rounded-xl px-4 py-2.5 shadow-sm"
               whileHover={{ scale: 1.05, y: -2 }}
             >
-              <span className="text-lg">{badge.emoji}</span>
-              <span className="text-sm font-semibold text-forest-800">{badge.label}</span>
+              <Icon className="w-4 h-4" color="#26663c" />
+              <span className="text-sm font-semibold text-forest-800">{label}</span>
             </motion.div>
           ))}
         </motion.div>
 
         {/* Calculator */}
-        <SubscriptionCalculator />
+        <Calculator />
       </div>
     </section>
   );
